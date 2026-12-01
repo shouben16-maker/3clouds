@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>管家日曆管理｜三層雲民宿</title>
+  <title>管家管理後台｜三層雲民宿</title>
   <style>
     :root{--background:#f7f4ef;--surface:#fff;--text:#332f2a;--muted:#766d63;--primary:#8b6f47;--dark:#38342d;--border:#e8dfd4;--green:#4e7047}
     *{box-sizing:border-box}body{margin:0;background:var(--background);font-family:Arial,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--text);line-height:1.7}
@@ -50,13 +50,15 @@
     .save-bar{position:static;z-index:10;margin-top:24px;padding:16px 22px;background:rgba(56,52,45,.96);color:#fff;border-radius:13px;box-shadow:0 12px 30px rgba(0,0,0,.14);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.save-bar.is-dirty{position:sticky;bottom:14px}.save-bar .status{margin:0;color:#eee}.save-bar .status.error{color:#ffd0c8}
     @media(max-width:800px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.month-grid{grid-template-columns:1fr}.edit-panel{grid-template-columns:1fr}.line{border-left:0;border-top:1px solid var(--border);padding:20px 0 0}}
     @media(max-width:500px){.edit-panel .fields{grid-template-columns:minmax(0,1fr)!important}main{padding:24px 12px 85px}.panel{padding:17px 13px}.fields,.fields.narrow{grid-template-columns:1fr}.top{padding:14px}.month-grid{gap:12px}.cal-month{padding:18px 9px}.cal-grid{gap:3px}.cal-day{height:42px}.save-bar{bottom:8px;padding:12px}}
+
+    [hidden]{display:none!important}.manager-tabs{display:flex;gap:8px;margin:20px 0 10px}.manager-tabs button{flex:1;max-width:220px;border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:10px;padding:12px;font-weight:700}.manager-tabs button[aria-selected="true"]{background:var(--primary);color:#fff;border-color:var(--primary)}.visitor-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 20px}.visitor-metrics>div{background:var(--background);border-radius:12px;padding:16px;display:flex;flex-direction:column}.visitor-metrics span{font-size:14px;color:var(--muted)}.visitor-metrics strong{font-size:32px;font-variant-numeric:tabular-nums}.visitor-controls{display:grid;grid-template-columns:minmax(120px,1fr) minmax(160px,2fr) auto;gap:12px;align-items:end}.visitor-exclude{display:flex;align-items:center;gap:8px;margin-top:15px;font-size:14px}.visit-card{border:1px solid var(--border);border-radius:12px;padding:15px;margin:12px 0}.visit-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.visit-heading strong{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.visit-range{margin:2px 0 10px}.visit-steps{margin:0;padding-left:24px}.visit-steps li{padding:6px 0 6px 2px;border-bottom:1px solid #eee7df}.visit-steps li:last-child{border-bottom:0}.visit-steps li span,.visit-steps li strong{display:inline-block;margin-right:12px}.visit-time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.visit-duration{color:var(--muted);font-size:13px}.visitor-pagination{justify-content:center}@media(max-width:600px){.visitor-controls{grid-template-columns:1fr}.visit-time{display:block!important}.visitor-metrics strong{font-size:26px}.visitor-metrics>div{padding:11px}}
   </style>
 </head>
 <body>
-  <header class="top"><strong>三層雲民宿｜管家日曆管理</strong><a href="index.html#Calendar" target="_blank" rel="noopener noreferrer">開啟旅客日曆 ↗</a></header>
+  <header class="top"><strong>三層雲民宿｜管家管理後台</strong><a href="index.html#Calendar" target="_blank" rel="noopener noreferrer">開啟旅客日曆 ↗</a></header>
   <main>
-    <span class="eyebrow">CALENDAR MANAGEMENT</span>
-    <h1>可訂房日期管理</h1>
+    <span class="eyebrow">MANAGEMENT</span>
+    <h1>管家管理後台</h1>
 
     <div class="panel" id="loginPanel">
       <h2>管家登入</h2>
@@ -70,6 +72,8 @@
       <p id="loginStatus" class="status" role="status">正在確認登入狀態…</p>
     </div>
     <div id="managerApp" hidden>
+      <nav class="manager-tabs" aria-label="管理功能" role="tablist"><button id="tabCalendar" type="button" role="tab" aria-controls="calendarView" aria-selected="true">訂房日曆</button><button id="tabVisitor" type="button" role="tab" aria-controls="visitorView" aria-selected="false">訪客紀錄</button></nav>
+      <section id="calendarView" role="tabpanel" aria-labelledby="tabCalendar">
       <p id="connectStatus" class="status" role="status" hidden></p>
 
     <div class="panel">
@@ -121,6 +125,31 @@
       <div><strong>⑤ 發布房況</strong><p id="publishStatus" class="status" role="status">請先載入 GitHub 房況，修改後再發布。</p></div>
       <div class="actions" style="margin:0"><button class="btn publish" id="publishBtn" type="button" disabled>發布至網站</button></div>
     </div>
+      </section><!-- /calendarView -->
+      <section id="visitorView" role="tabpanel" aria-labelledby="tabVisitor" hidden>
+        <div class="panel">
+          <h2>訪客瀏覽統計</h2>
+          <div class="visitor-metrics">
+            <div><span id="visitorViewsLabel">今日瀏覽次數</span><strong id="visitorViews">—</strong></div>
+            <div><span id="visitorCountLabel">今日訪客數</span><strong id="visitorCount">—</strong></div>
+          </div>
+          <div class="visitor-controls">
+            <label class="field">統計區間<select id="visitorDays"><option value="1">今日</option><option value="7">近 7 天</option><option value="30">近 30 天</option></select></label>
+            <label class="field">IP 查詢<input id="visitorIp" type="search" placeholder="輸入完整 IPv4 或 IPv6" maxlength="45" autocomplete="off"></label>
+            <button class="btn" type="button" id="visitorSearch">查詢／更新</button>
+          </div>
+          <p class="help">以台灣時間統計；僅包含同意統計的瀏覽器。訪客數按匿名瀏覽器識別碼去重，並非實際人數。IP 查詢篩選下方紀錄，不影響上方總統計。</p>
+          <label class="visitor-exclude"><input id="visitorExclude" type="checkbox"> 排除此瀏覽器的瀏覽紀錄（登出後仍生效）</label>
+          <p class="help">登入期間的前台瀏覽亦會自動排除。此設定不影響其他裝置。</p>
+        </div>
+        <div class="panel">
+          <h2>訪客瀏覽紀錄</h2>
+          <p class="help">依同一分頁工作階段分組，間隔超過 30 分鐘的下一次進入視為新造訪。停留時間為頁面可見時間估算；未成功回傳時顯示「未取得」。最多保存約 30 天。</p>
+          <p id="visitorStatus" class="status" role="status"></p>
+          <div id="visitorList"></div>
+          <div class="actions visitor-pagination"><button type="button" class="btn secondary" id="visitorPrev" disabled>上一頁</button><span id="visitorPage" class="muted"></span><button type="button" class="btn secondary" id="visitorNext" disabled>下一頁</button></div>
+        </div>
+      </section>
     <div class="manager-footer"><button type="button" class="logout-link" id="logoutBtn">登出後台</button></div>
     </div><!-- /managerApp -->
   </main>
@@ -225,9 +254,60 @@
       }
       return result;
     }
+    const visitorNames={index:'首頁',rooms:'房型介紹',amenities:'館內設施',attractions:'交通景點',food:'美食推薦',gallery:'相片集',rules:'旅宿公約',price:'包棟房價',calendar:'可訂房日曆'};
+    const visitorFmt=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+    let visitorOffset=0,visitorSerial=0,visitorFilter='',visitorDays=1;
+    const visitorAdminKey='3clouds-analytics-admin-exclude-v1';
+    function visitorSetExcluded(on){try{localStorage.setItem(visitorAdminKey,on?'1':'0');}catch{}}
+    function visitorSyncExclude(){try{$('visitorExclude').checked=localStorage.getItem(visitorAdminKey)==='1';}catch{}}
+    $('visitorExclude').addEventListener('change',e=>visitorSetExcluded(e.target.checked));
+    function switchManager(view){
+      const visits=view==='visitor';$('visitorView').hidden=!visits;$('calendarView').hidden=visits;
+      $('tabCalendar').setAttribute('aria-selected',String(!visits));$('tabVisitor').setAttribute('aria-selected',String(visits));
+      if(visits){visitorSyncExclude();visitorOffset=0;loadVisitors();}else{visitorSerial++;}
+    }
+    $('tabCalendar').addEventListener('click',()=>switchManager('calendar'));
+    $('tabVisitor').addEventListener('click',()=>switchManager('visitor'));
+    function visitorNode(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+    function visitorDuration(n){if(!n)return '未取得／不足 1 秒';return n<60?`${n} 秒`:`${Math.floor(n/60)} 分 ${n%60} 秒`;}
+    function renderVisitors(result){
+      const label=visitorDays===1?'今日':`近 ${visitorDays} 天`;
+      $('visitorViewsLabel').textContent=label+'瀏覽次數';$('visitorCountLabel').textContent=label+'訪客數';
+      $('visitorViews').textContent=Number(result.views).toLocaleString('zh-TW');$('visitorCount').textContent=Number(result.visitors).toLocaleString('zh-TW');
+      const list=$('visitorList');list.replaceChildren();
+      for(const group of result.sessions||[]){
+        const card=visitorNode('article',undefined,'visit-card');
+        const events=group.events||[];const ips=[...new Set(events.map(e=>e.ip||'未取得'))];
+        const heading=visitorNode('div',undefined,'visit-heading');heading.append(visitorNode('strong',ips.join(' / ')),visitorNode('span',`${group.views} 次瀏覽`,'muted'));card.append(heading);
+        card.append(visitorNode('p',visitorFmt.format(new Date(group.first_at))+' ～ '+visitorFmt.format(new Date(group.last_at)),'muted visit-range'));
+        const steps=visitorNode('ol',undefined,'visit-steps');
+        for(const e of events){const li=visitorNode('li');li.append(visitorNode('span',visitorFmt.format(new Date(e.viewed_at)),'visit-time'),visitorNode('strong',visitorNames[e.page]||e.page),visitorNode('span',visitorDuration(e.seconds),'visit-duration'));if(ips.length>1)li.append(visitorNode('span',e.ip||'未取得','muted'));steps.append(li);}card.append(steps);
+        if(Number(group.views)>events.length)card.append(visitorNode('p','此造訪僅顯示最早 100 筆瀏覽。','help'));list.append(card);
+      }
+      const total=Number(result.total)||0;
+      $('visitorPage').textContent=total?`${visitorOffset+1}–${Math.min(visitorOffset+20,total)} / ${total} 組造訪`:'0 組造訪';
+      $('visitorPrev').disabled=visitorOffset===0;$('visitorNext').disabled=visitorOffset+20>=total;
+      status($('visitorStatus'),total?'':'目前沒有符合條件的訪客紀錄。');
+    }
+    async function loadVisitors(){
+      const serial=++visitorSerial;const list=$('visitorList');list.replaceChildren();$('visitorViews').textContent='—';$('visitorCount').textContent='—';$('visitorPage').textContent='';$('visitorPrev').disabled=true;$('visitorNext').disabled=true;
+      status($('visitorStatus'),'正在讀取訪客紀錄…');
+      try{
+        const params=new URLSearchParams({action:'visitor_report',days:String(visitorDays),offset:String(visitorOffset),ip:visitorFilter});
+        const r=await fetch(ENDPOINT+'?'+params,{credentials:'same-origin',cache:'no-store'});const result=await r.json().catch(()=>({}));
+        if(serial!==visitorSerial)return;
+        if(r.status===401){showLoggedIn(false);status($('loginStatus'),'登入已過期，請重新登入。','error');return;}
+        if(!r.ok)throw new Error(result.error||'無法取得訪客紀錄');renderVisitors(result);
+      }catch(e){if(serial===visitorSerial)status($('visitorStatus'),e.message,'error');}
+    }
+    function applyVisitorFilter(){visitorDays=Number($('visitorDays').value);visitorFilter=$('visitorIp').value.trim();visitorOffset=0;loadVisitors();}
+    $('visitorSearch').addEventListener('click',applyVisitorFilter);$('visitorDays').addEventListener('change',applyVisitorFilter);$('visitorIp').addEventListener('keydown',e=>{if(e.key==='Enter')applyVisitorFilter();});
+    $('visitorPrev').addEventListener('click',()=>{visitorOffset=Math.max(0,visitorOffset-20);loadVisitors();});$('visitorNext').addEventListener('click',()=>{visitorOffset+=20;loadVisitors();});
+
     function showLoggedIn(isLoggedIn){
       $('managerApp').hidden=!isLoggedIn;
       $('loginPanel').hidden=isLoggedIn;
+      if(!isLoggedIn){visitorSerial++;$('visitorList').replaceChildren();$('visitorViews').textContent='—';$('visitorCount').textContent='—';$('visitorPage').textContent='';switchManager('calendar');}
     }
     async function loadLatest(){
       if(dirty&&!confirm('目前的草稿變更尚未發布，載入最新資料會捨棄你的草稿。確定繼續？'))return;
@@ -256,6 +336,7 @@
       status($('loginStatus'),'登入中…');
       try{
         await api('login',{password});
+        visitorSetExcluded(true);
         $('adminPassword').value='';
         showLoggedIn(true);
         await loadLatest();
@@ -290,7 +371,7 @@
       showLoggedIn(false);
       try {
         const result=await api('session');
-        if(result.authenticated){showLoggedIn(true);await loadLatest();}
+        if(result.authenticated){try{if(localStorage.getItem(visitorAdminKey)===null)visitorSetExcluded(true);}catch{}showLoggedIn(true);await loadLatest();}
         else status($('loginStatus'),'請輸入管家管理密碼。');
       }catch(e){status($('loginStatus'),'系統尚未準備好：'+e.message,'error');}
     }

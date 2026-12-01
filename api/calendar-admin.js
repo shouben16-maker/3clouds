@@ -105,11 +105,54 @@ function validateCalendar(data) {
 }
 const defaultData = {version:1,settings:{monthsAhead:4,startMonthOffset:1},dates:{}};
 
+// Visit analytics: server-only Supabase credentials. Existing calendar storage is untouched.
+const VISITOR_PAGES = new Set(['index','rooms','amenities','attractions','food','gallery','rules','price','calendar']);
+const VISITOR_ID = /^(?:[a-f\d]{32}|[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12})$/i;
+const net = require('node:net');
+function visitorIp(req) {
+  // Only Vercel-provided forwarding headers; never trust IP sent in the body.
+  const raw = req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'] || '';
+  const ip = typeof raw === 'string' ? raw.split(',')[0].trim() : '';
+  return net.isIP(ip) ? ip : null;
+}
+async function visitorRpc(name, body) {
+  const url = process.env.VISITOR_SUPABASE_URL || '';
+  const key = process.env.VISITOR_SUPABASE_SERVICE_ROLE_KEY || '';
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) || !key) {
+    const e=new Error('訪客資料庫尚未設定。請設定 Vercel 的兩個 VISITOR_SUPABASE 環境變數並執行 SQL。');e.status=503;throw e;
+  }
+  const r = await fetch(url.replace(/\/$/,'')+'/rest/v1/rpc/'+name,{
+    method:'POST', headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},
+    body:JSON.stringify(body),signal:AbortSignal.timeout(8000)
+  });
+  if(!r.ok){const e=new Error('訪客資料庫操作失敗，請確認 SQL、金鑰與資料庫狀態。');e.status=502;throw e;}
+  return r.json();
+}
+async function trackVisitor(req,res,input){
+  if(authorized(req))return respond(res,200,{ok:true,excluded:true});
+  const {phase,eventId,browserId,sessionId,page,seconds}=input;
+  if(!['start','finish'].includes(phase)||![eventId,browserId,sessionId].every(v=>typeof v==='string'&&VISITOR_ID.test(v))||!VISITOR_PAGES.has(page)||!Number.isInteger(seconds)||seconds<0||seconds>86400|| (phase==='start'&&seconds!==0))return respond(res,400,{error:'瀏覽紀錄格式錯誤。'});
+  try{
+    await visitorRpc('clouds_visit_record',{p_event:eventId,p_browser:browserId,p_session:sessionId,p_page:page,p_ip:visitorIp(req),p_seconds:seconds,p_start:phase==='start'});
+    return respond(res,200,{ok:true});
+  }catch(e){return respond(res,e.status||502,{error:'訪客紀錄暫時無法儲存。'});}
+}
+async function readVisitors(req,res){
+  const q=req.query||{}; const days=Number(q.days||1), offset=Number(q.offset||0), ip=typeof q.ip==='string'?q.ip.trim():'';
+  if(![1,7,30].includes(days)||!Number.isInteger(offset)||offset<0||offset>100000|| (ip&&!net.isIP(ip)))return respond(res,400,{error:'請輸入完整有效的 IPv4 或 IPv6 位址。'});
+  try{return respond(res,200,await visitorRpc('clouds_visit_report',{p_days:days,p_offset:offset,p_ip:ip||null}));}
+  catch(e){return respond(res,e.status||502,{error:e.status?e.message:'訪客資料庫連線失敗。'});}
+}
+
 module.exports = async function handler(req, res) {
   if (!['GET','POST'].includes(req.method)) return respond(res,405,{error:'不支援的請求方式。'},{Allow:'GET, POST'});
   if (!configured()) return respond(res,503,{error:'後台尚未完成 Vercel 安全環境變數設定。請先設定 Token、管理密碼與 Session Secret。'});
   if (req.method === 'POST' && !verifyOrigin(req)) return respond(res,403,{error:'安全驗證失敗，請從原網站開啟後台。'});
-  const action = req.method === 'GET' ? (req.query.action || 'session') : parseBody(req).action;
+  let input;
+  try { input = req.method === 'POST' ? parseBody(req) : {}; } catch { return respond(res,400,{error:'請求格式錯誤。'}); }
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return respond(res,400,{error:'請求格式錯誤。'});
+  const action = req.method === 'GET' ? ((req.query||{}).action || 'session') : input.action;
+  if (action === 'visitor_track' && req.method === 'POST') return trackVisitor(req,res,input);
   if (action === 'login' && req.method === 'POST') {
     const input = parseBody(req);
     if (typeof input.password !== 'string' || input.password.length > 256 || !same(input.password, process.env.CALENDAR_ADMIN_PASSWORD)) {
@@ -121,6 +164,7 @@ module.exports = async function handler(req, res) {
   if (action === 'logout' && req.method === 'POST')
     return respond(res,200,{ok:true},{'Set-Cookie':cookieHeader('',0)});
   if (!authorized(req)) return respond(res,401,{error:'登入已過期，請重新登入。'});
+  if (action === 'visitor_report' && req.method === 'GET') return readVisitors(req,res);
   if (action === 'read' && req.method === 'GET') {
     try {
       const result = await github('GET');
