@@ -116,16 +116,41 @@ function visitorIp(req) {
   return net.isIP(ip) ? ip : null;
 }
 async function visitorRpc(name, body) {
-  const url = process.env.VISITOR_SUPABASE_URL || '';
-  const key = process.env.VISITOR_SUPABASE_SERVICE_ROLE_KEY || '';
+  const url = (process.env.VISITOR_SUPABASE_URL || '').trim();
+  const key = (process.env.VISITOR_SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  function failure(message, status=502) { const e=new Error(message);e.status=status;return e; }
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) || !key) {
-    const e=new Error('訪客資料庫尚未設定。請設定 Vercel 的兩個 VISITOR_SUPABASE 環境變數並執行 SQL。');e.status=503;throw e;
+    throw failure('訪客資料庫尚未設定。請確認兩組 VISITOR_SUPABASE 環境變數。',503);
   }
-  const r = await fetch(url.replace(/\/$/,'')+'/rest/v1/rpc/'+name,{
-    method:'POST', headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},
-    body:JSON.stringify(body),signal:AbortSignal.timeout(8000)
-  });
-  if(!r.ok){const e=new Error('訪客資料庫操作失敗，請確認 SQL、金鑰與資料庫狀態。');e.status=502;throw e;}
+  const secret=key.startsWith('sb_secret_');
+  const legacy=/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(key);
+  if(!secret&&!legacy) throw failure('訪客資料庫金鑰格式錯誤：需使用 service_role 或 sb_secret_ 伺服器端金鑰。',503);
+  if(legacy){
+    let role;
+    try{role=JSON.parse(Buffer.from(key.split('.')[1],'base64url').toString('utf8')).role;}catch{}
+    if(role!=='service_role')throw failure('訪客資料庫金鑰角色錯誤：請使用 service_role，不可使用 anon。',503);
+  }
+  let r;
+  try{
+    r=await fetch(url.replace(/\/$/,'')+'/rest/v1/rpc/'+name,{
+      method:'POST',headers:{apikey:key,...(legacy?{Authorization:'Bearer '+key}:{}),'Content-Type':'application/json'},
+      body:JSON.stringify(body),signal:AbortSignal.timeout(8000)
+    });
+  }catch{
+    console.warn('[visitor-db]',name,'network_error');
+    throw failure('訪客資料庫連線失敗：請確認 Project URL、專案狀態及網路連線。');
+  }
+  if(!r.ok){
+    const info=await r.json().catch(()=>({}));
+    const raw=info?.code;
+    const code=typeof raw==='string'&&/^(?:PGRST[0-9]{3}|[0-9A-Z]{5})$/.test(raw)?raw:'';
+    const label=`HTTP ${r.status}${code?' / '+code:''}`;
+    console.warn('[visitor-db]',name,label);
+    let hint='請確認資料庫與 Data API 狀態。';
+    if(r.status===401||r.status===403||code==='42501')hint='請確認金鑰、專案是否相符及 SQL 權限。';
+    else if(code==='PGRST202'||r.status===404)hint='請確認 SQL 函式存在、Data API 已啟用及 schema cache。';
+    throw failure(`訪客資料庫操作失敗（${label}）。${hint}`);
+  }
   return r.json();
 }
 async function trackVisitor(req,res,input){
