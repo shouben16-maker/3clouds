@@ -86,6 +86,12 @@
     "2027-02-04": {
       "stay": "open",
       "checkout": "open"
+    },
+    "2027-03-05": {
+      "stay": "booked"
+    },
+    "2027-03-06": {
+      "stay": "booked"
     }
   }
 }
