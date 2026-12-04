@@ -165,7 +165,7 @@
           <details class="visitor-duration-details" id="visitorDurationDetails">
             <summary class="visitor-duration-summary"><span>各網頁累計瀏覽時間</span><span class="muted" id="visitorDurationPeriod"></span></summary>
             <div class="visitor-duration-content">
-              <p class="help" id="visitorDurationToday" hidden>請將上方統計區間切換為近 7 天或近 30 天，即可查看累計瀏覽時間。</p>
+              <p class="help" id="visitorDurationToday" hidden>請先執行今日累計瀏覽時間的 SQL 更新。</p>
               <table class="visitor-duration-table" id="visitorDurationTable" aria-label="各網頁累計瀏覽時間" hidden>
                 <thead><tr><th scope="col">網頁</th><th scope="col" id="visitorDurationColumn">累計瀏覽時間</th></tr></thead>
                 <tbody id="visitorDurationRows"></tbody>
@@ -311,17 +311,17 @@
     function visitorDuration(n){return Number(n)>0?formatVisitorTotal(n):'未取得／不足 1 秒';}
     function renderVisitorTotals(totals){
       const rows=$('visitorDurationRows');rows.replaceChildren();
-      const enabled=visitorDays===7||visitorDays===30;
-      $('visitorDurationToday').hidden=enabled;
-      $('visitorDurationTable').hidden=!enabled;
-      $('visitorDurationHelp').hidden=!enabled;
-      $('visitorDurationPeriod').textContent=enabled?`近 ${visitorDays} 天`:'';
-      if(!enabled)return;
-      $('visitorDurationColumn').textContent=`近 ${visitorDays} 天`;
-      const key=visitorDays===7?'seconds7':'seconds30';
+      const label=visitorDays===1?'今日':`近 ${visitorDays} 天`;
+      const key=visitorDays===1?'seconds1':visitorDays===7?'seconds7':'seconds30';
+      const missingToday=visitorDays===1&&totals&&Object.values(totals).some(item=>!Object.prototype.hasOwnProperty.call(item,'seconds1'));
+      $('visitorDurationToday').hidden=!missingToday;
+      $('visitorDurationTable').hidden=false;
+      $('visitorDurationHelp').hidden=false;
+      $('visitorDurationPeriod').textContent=label;
+      $('visitorDurationColumn').textContent=label;
       for(const page of ['index','price','calendar','rooms','amenities','gallery','attractions','food','rules']){
         const tr=visitorNode('tr');const item=totals?.[page];
-        tr.append(visitorNode('td',visitorNames[page]),visitorNode('td',totals?formatVisitorTotal(item?.[key]):'—'));rows.append(tr);
+        tr.append(visitorNode('td',visitorNames[page]),visitorNode('td',totals&&!missingToday?formatVisitorTotal(item?.[key]):'—'));rows.append(tr);
       }
     }
     function noteEditors(ip){return [...$('visitorList').querySelectorAll('.visit-note-form')].filter(form=>form.dataset.ip===ip);}
