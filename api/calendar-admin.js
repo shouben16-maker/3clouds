@@ -162,11 +162,20 @@ async function trackVisitor(req,res,input){
     return respond(res,200,{ok:true});
   }catch(e){return respond(res,e.status||502,{error:'訪客紀錄暫時無法儲存。'});}
 }
-async function readVisitors(req,res){
-  const q=req.query||{}; const days=Number(q.days||1), offset=Number(q.offset||0), ip=typeof q.ip==='string'?q.ip.trim():'';
-  if(![1,7,30].includes(days)||!Number.isInteger(offset)||offset<0||offset>100000|| (ip&&!net.isIP(ip)))return respond(res,400,{error:'請輸入完整有效的 IPv4 或 IPv6 位址。'});
-  try{return respond(res,200,await visitorRpc('clouds_visit_report',{p_days:days,p_offset:offset,p_ip:ip||null}));}
+async function readVisitors(req,res,input){
+  const q=req.method==='POST'?input:(req.query||{}); const days=Number(q.days||1), offset=Number(q.offset||0), ip=typeof q.ip==='string'?q.ip.trim():'';
+  const note=typeof q.note==='string'?q.note.trim():'';
+  if(![1,7,30].includes(days)||!Number.isInteger(offset)||offset<0||offset>100000|| (ip&&!net.isIP(ip)))return respond(res,400,{error:'請確認統計區間、頁碼及完整有效的 IPv4 或 IPv6 位址。'});
+  if(note.length>200)return respond(res,400,{error:'備註查詢最多 200 字。'});
+  try{return respond(res,200,await visitorRpc('clouds_visit_report_v2',{p_days:days,p_offset:offset,p_ip:ip||null,p_note:note}));}
   catch(e){return respond(res,e.status||502,{error:e.status?e.message:'訪客資料庫連線失敗。'});}
+}
+async function saveVisitorNote(req,res,input){
+  const ip=typeof input.ip==='string'?input.ip.trim():'';
+  const note=typeof input.note==='string'?input.note.trim():null;
+  if(!net.isIP(ip)||note===null||note.length>200)return respond(res,400,{error:'請確認 IP 與備註格式（最多 200 字）。'});
+  try{return respond(res,200,await visitorRpc('clouds_visit_note_save',{p_ip:ip,p_note:note}));}
+  catch(e){return respond(res,e.status||502,{error:e.status?e.message:'備註儲存失敗。'});}
 }
 
 module.exports = async function handler(req, res) {
@@ -189,7 +198,8 @@ module.exports = async function handler(req, res) {
   if (action === 'logout' && req.method === 'POST')
     return respond(res,200,{ok:true},{'Set-Cookie':cookieHeader('',0)});
   if (!authorized(req)) return respond(res,401,{error:'登入已過期，請重新登入。'});
-  if (action === 'visitor_report' && req.method === 'GET') return readVisitors(req,res);
+  if (action === 'visitor_report') return readVisitors(req,res,input);
+  if (action === 'visitor_note_save' && req.method === 'POST') return saveVisitorNote(req,res,input);
   if (action === 'read' && req.method === 'GET') {
     try {
       const result = await github('GET');
