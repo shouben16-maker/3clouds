@@ -69,8 +69,8 @@
     const d = data && data.dates && data.dates[key] || {};
     const w = weekday(key);
     // 預設：週五、六、日可住宿；週六、日、一可退房。
-    const defaultStay = [5, 6, 0].includes(w) ? 'open' : 'closed';
-    const defaultCheckout = [6, 0, 1].includes(w) ? 'open' : 'closed';
+const defaultStay = 'open';
+const defaultCheckout = 'open';
     return {
       stay: d.stay || defaultStay,
       checkout: d.checkout || defaultCheckout,
