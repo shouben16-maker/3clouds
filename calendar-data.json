@@ -95,6 +95,18 @@
     },
     "2027-01-02": {
       "stay": "booked"
+    },
+    "2027-01-14": {
+      "stay": "no_checkin"
+    },
+    "2027-01-15": {
+      "stay": "no_checkin"
+    },
+    "2027-01-18": {
+      "stay": "no_checkin"
+    },
+    "2027-01-19": {
+      "stay": "no_checkin"
     }
   }
 }
