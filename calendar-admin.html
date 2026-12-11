@@ -45,18 +45,22 @@
     .cal-day.is-picked .cal-day-num{color:#fff}
     .cal-day.is-picked::after{display:none}
     .cal-day.is-picked .cal-adjacent-month{color:#fff;z-index:3}
-    .edit-panel{display:grid;grid-template-columns:1fr 1fr;gap:24px}.edit-panel section{min-width:0}.edit-panel h2{margin:0 0 15px}.current-date{font-weight:700;color:var(--primary);font-size:16px;min-height:27px;margin:0 0 13px}.line{border-left:1px solid var(--border);padding-left:24px}
+    .single-day-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.current-date{font-weight:700;color:var(--primary);font-size:16px;min-height:27px;margin:0 0 13px}
     .info-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:15px}.info-bar strong{font-size:18px}.info-bar select{max-width:230px}
     .save-bar{position:static;z-index:10;margin-top:24px;padding:16px 22px;background:rgba(56,52,45,.96);color:#fff;border-radius:13px;box-shadow:0 12px 30px rgba(0,0,0,.14);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.save-bar.is-dirty{position:sticky;bottom:14px}.save-bar .status{margin:0;color:#eee}.save-bar .status.error{color:#ffd0c8}
-    @media(max-width:800px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.month-grid{grid-template-columns:1fr}.edit-panel{grid-template-columns:1fr}.line{border-left:0;border-top:1px solid var(--border);padding:20px 0 0}}
-    @media(max-width:500px){.edit-panel .fields{grid-template-columns:minmax(0,1fr)!important}main{padding:24px 12px 85px}.panel{padding:17px 13px}.fields,.fields.narrow{grid-template-columns:1fr}.top{padding:14px}.month-grid{gap:12px}.cal-month{padding:18px 9px}.cal-grid{gap:3px}.cal-day{height:42px}.save-bar{bottom:8px;padding:12px}}
+    @media(max-width:800px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.month-grid{grid-template-columns:1fr}}
+    @media(max-width:500px){.single-day-fields{grid-template-columns:minmax(0,1fr)!important}main{padding:24px 12px 85px}.panel{padding:17px 13px}.fields,.fields.narrow{grid-template-columns:1fr}.top{padding:14px}.month-grid{gap:12px}.cal-month{padding:18px 9px}.cal-grid{gap:3px}.cal-day{height:42px}.save-bar{bottom:8px;padding:12px}}
 
-    [hidden]{display:none!important}.manager-tabs{display:flex;gap:8px;margin:20px 0 10px}.manager-tabs button{flex:1;max-width:220px;border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:10px;padding:12px;font-weight:700}.manager-tabs button[aria-selected="true"]{background:var(--primary);color:#fff;border-color:var(--primary)}.visitor-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 20px}.visitor-metrics>div{background:var(--background);border-radius:12px;padding:16px;display:flex;flex-direction:column}.visitor-metrics span{font-size:14px;color:var(--muted)}.visitor-metrics strong{font-size:32px;font-variant-numeric:tabular-nums}.visitor-controls{display:grid;grid-template-columns:minmax(120px,1fr) minmax(160px,2fr) auto;gap:12px;align-items:end}.visitor-exclude{display:flex;align-items:center;gap:8px;margin-top:15px;font-size:14px}.visit-card{border:1px solid var(--border);border-radius:12px;padding:15px;margin:12px 0}.visit-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.visit-heading strong{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.visit-range{margin:2px 0 10px}.visit-steps{margin:0;padding-left:24px}.visit-steps li{padding:6px 0 6px 2px;border-bottom:1px solid #eee7df}.visit-steps li:last-child{border-bottom:0}.visit-steps li span,.visit-steps li strong{display:inline-block;margin-right:12px}.visit-time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.visit-duration{color:var(--muted);font-size:13px}.visitor-pagination{justify-content:center}@media(max-width:600px){.visitor-controls{grid-template-columns:1fr}.visit-time{display:block!important}.visitor-metrics strong{font-size:26px}.visitor-metrics>div{padding:11px}}
+    [hidden]{display:none!important}.manager-tabs{display:flex;gap:8px;margin:20px 0 10px}.manager-tabs button{flex:1;max-width:220px;border:1px solid var(--border);background:#fff;color:var(--muted);border-radius:10px;padding:12px;font-weight:700}.manager-tabs button[aria-selected="true"]{background:var(--primary);color:#fff;border-color:var(--primary)}.visitor-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 20px}.visitor-metrics>div{background:var(--background);border-radius:12px;padding:16px;display:flex;flex-direction:column}.visitor-metrics span{font-size:14px;color:var(--muted)}.visitor-metrics strong{font-size:32px;font-variant-numeric:tabular-nums}.visitor-controls{display:grid;grid-template-columns:minmax(90px,145px) minmax(0,1fr) auto;gap:12px;align-items:end}.visitor-controls .field{min-width:0}.visitor-controls .btn{white-space:nowrap}.visitor-exclude{display:flex;align-items:center;gap:8px;margin-top:15px;font-size:14px}.visit-card{border:1px solid var(--border);border-radius:12px;padding:15px;margin:12px 0}.visit-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.visit-heading strong{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.visit-range{margin:2px 0 10px}.visit-steps{margin:0;padding-left:24px}.visit-steps li{padding:6px 0 6px 2px;border-bottom:1px solid #eee7df}.visit-steps li:last-child{border-bottom:0}.visit-steps li span,.visit-steps li strong{display:inline-block;margin-right:12px}.visit-time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.visit-duration{color:var(--muted);font-size:13px}.visitor-pagination{justify-content:center}@media(max-width:600px){.visit-time{display:block!important}.visitor-metrics strong{font-size:26px}.visitor-metrics>div{padding:11px}}
 
-    .visitor-controls{grid-template-columns:minmax(105px,1fr) minmax(150px,1.6fr) minmax(150px,1.6fr) auto}
+    .visitor-duration-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-size:20px;font-weight:700;line-height:1.5}
+    .visitor-duration-summary::-webkit-details-marker{display:none}.visitor-duration-summary:focus-visible{outline:3px solid #a8c49e;outline-offset:5px;border-radius:4px}
+    .visitor-duration-summary::after{content:'';width:9px;height:9px;border-right:2px solid var(--primary);border-bottom:2px solid var(--primary);transform:rotate(45deg);margin:0 4px 5px 0;flex:none;transition:transform .15s}
+    .visitor-duration-details[open]>.visitor-duration-summary::after{transform:rotate(225deg);margin-bottom:0}.visitor-duration-content{padding-top:14px}
+    .visitor-duration-summary .muted{margin-left:auto;font-weight:400;white-space:nowrap}
     .visitor-duration-table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
     .visitor-duration-table th,.visitor-duration-table td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-    .visitor-duration-table th:first-child,.visitor-duration-table td:first-child{text-align:left;width:34%}
+    .visitor-duration-table th:first-child,.visitor-duration-table td:first-child{text-align:left;width:52%}
     .visitor-duration-table th{font-size:13px;color:var(--muted);background:var(--background)}
     .visitor-duration-table td:first-child{font-weight:700}.visitor-duration-table tbody tr:last-child td{border-bottom:0}
     .visit-ip-list{display:flex;flex:1;min-width:0;flex-direction:column;gap:8px}
@@ -65,8 +69,12 @@
     .visit-note-form input{flex:1;min-width:100px;max-width:360px;padding:6px 9px;font-size:13px}
     .visit-note-form .btn{padding:6px 11px;font-size:13px}.visit-note-status{font-size:12px;color:var(--muted);flex-basis:100%;line-height:1.4}
     .visit-note-status:empty{display:none}.visit-note-status.error{color:#aa3e34}.visit-note-status.ok{color:var(--green)}
-    @media(max-width:800px){.visitor-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.visitor-controls>.btn{align-self:end}}
-    @media(max-width:600px){.visitor-controls{grid-template-columns:1fr}.visit-heading{align-items:flex-start}.visit-ip-list{flex-basis:100%}.visit-note-form{flex-basis:100%;min-width:0}.visit-note-form input{max-width:none}.visitor-duration-table th,.visitor-duration-table td{padding:8px 4px;font-size:12px}}
+    @media(max-width:600px){.visitor-controls{grid-template-columns: minmax(78px, 25%) minmax(0,1fr) auto;gap:6px}.visitor-controls .field{font-size:12px;gap:4px}.visitor-controls input,.visitor-controls select{font-size:16px;padding:9px 5px;height:44px;width:100%}.visitor-controls .btn{font-size:13px;padding:0 9px;height:44px}.visitor-duration-summary{font-size:18px}.visitor-duration-summary .muted{font-size:12px}}
+    @media(max-width:600px){.visit-heading{align-items:flex-start}.visit-ip-list{flex-basis:100%}.visit-note-form{flex-basis:100%;min-width:0}.visit-note-form input{max-width:none}.visitor-duration-table th,.visitor-duration-table td{padding:8px 4px;font-size:12px}}
+    /* Compact single-row visitor exclusion control; no tall information box. */
+    .visitor-bot-filter{display:inline-flex;align-items:center;max-width:100%;margin:8px 0 0;padding:5px 10px;border:1px solid var(--border);background:var(--background);border-radius:8px}
+    .visitor-bot-filter label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;line-height:1.5;white-space:normal;cursor:pointer}
+    .visitor-bot-filter input{width:16px;height:16px;min-width:16px;min-height:16px;flex:none;margin:0;padding:0;accent-color:var(--green)}
   </style>
 </head>
 <body>
@@ -98,46 +106,30 @@
           <select id="monthsAhead"><option value="1">1 個月</option><option value="2">2 個月</option><option value="3">3 個月</option><option value="4">4 個月</option><option value="5">5 個月</option></select>
         </label>
       </div>
-      <p class="help">從當月份開始，每次只顯示一個月份，透過左右箭頭切換（最多五個月）；修改設定後需發布才會同步給旅客。星期一～四預設不能入住、星期二～五不能退房；退房日不算住宿夜晚。</p>
+      <p class="help">從當月份開始，每次只顯示一個月份，透過左右箭頭切換（最多五個月）。星期一至星期日預設皆開放入住及退房；已訂房及其他單日人工設定維持原狀。</p>
     </div>
 
     <div class="panel">
-      <div class="info-bar"><strong>② 選擇要編輯的日期</strong><span class="muted">點日期後在下方設定，也能批次修改一段範圍</span></div>
+      <div class="info-bar"><strong>② 選擇要編輯的日期</strong><span class="muted">點選日期後在下方設定</span></div>
       <div id="adminCalendar" class="month-grid"></div>
     </div>
 
-    <div class="panel edit-panel">
-      <section>
-        <h2>③ 單日編輯</h2>
-        <p id="chosenDate" class="current-date">請先點選上方日曆日期</p>
-        <div class="fields" style="grid-template-columns:1fr 1fr">
-          <label class="field">入住／住宿夜晚
-            <select id="singleStay"><option value="">依星期預設</option><option value="open">開放入住</option><option value="no_checkin">不開放入住</option><option value="booked">已被訂房 －</option></select>
-          </label>
-          <label class="field">退房
-            <select id="singleCheckout"><option value="">依星期預設</option><option value="open">允許退房</option><option value="closed">禁止退房</option></select>
-          </label>
-        </div>
-      </section>
-      <section class="line">
-        <h2>④ 批次編輯</h2>
-        <div class="fields" style="grid-template-columns:1fr 1fr">
-          <label class="field">開始日期<input id="bulkStart" type="date"></label>
-          <label class="field">結束日期（含）<input id="bulkEnd" type="date"></label>
-          <label class="field">入住／住宿夜晚
-            <select id="bulkStay"><option value="unchanged">不更動</option><option value="">依星期預設</option><option value="open">開放入住</option><option value="no_checkin">不開放入住</option><option value="booked">已被訂房 －</option></select>
-          </label>
-          <label class="field">退房
-            <select id="bulkCheckout"><option value="unchanged">不更動</option><option value="">依星期預設</option><option value="open">允許退房</option><option value="closed">禁止退房</option></select>
-          </label>
-        </div>
-        <div class="actions"><button type="button" class="btn secondary" id="applyBulk">套用日期範圍</button></div>
-        <p id="editStatus" class="status" role="status">尚未修改。</p>
-      </section>
+    <div class="panel">
+      <h2>③ 單日編輯</h2>
+      <p id="chosenDate" class="current-date">請先點選上方日曆日期</p>
+      <div class="fields single-day-fields">
+        <label class="field">入住／住宿夜晚
+          <select id="singleStay"><option value="">依星期預設</option><option value="open">開放入住</option><option value="no_checkin">不開放入住</option><option value="booked">已被訂房 －</option></select>
+        </label>
+        <label class="field">退房
+          <select id="singleCheckout"><option value="">依星期預設</option><option value="open">允許退房</option><option value="closed">禁止退房</option></select>
+        </label>
+      </div>
+      <p id="editStatus" class="status" role="status">尚未修改。</p>
     </div>
 
     <div class="save-bar">
-      <div><strong>⑤ 發布房況</strong><p id="publishStatus" class="status" role="status">請先載入 GitHub 房況，修改後再發布。</p></div>
+      <div><strong>④ 發布房況</strong><p id="publishStatus" class="status" role="status">請先載入 GitHub 房況，修改後再發布。</p></div>
       <div class="actions" style="margin:0"><button class="btn publish" id="publishBtn" type="button" disabled>發布至網站</button></div>
     </div>
       </section><!-- /calendarView -->
@@ -150,21 +142,28 @@
           </div>
           <div class="visitor-controls">
             <label class="field">統計區間<select id="visitorDays"><option value="1">今日</option><option value="7">近 7 天</option><option value="30">近 30 天</option></select></label>
-            <label class="field">IP 查詢<input id="visitorIp" type="search" placeholder="輸入完整 IPv4 或 IPv6" maxlength="45" autocomplete="off"></label>
-            <label class="field">備註查詢<input id="visitorNoteFilter" type="search" placeholder="輸入備註關鍵字" maxlength="200" autocomplete="off"></label>
-            <button class="btn" type="button" id="visitorSearch">查詢／更新</button>
+            <label class="field">IP／備註查詢<input id="visitorQuery" type="search" placeholder="IP 或備註" maxlength="200" autocomplete="off"></label>
+            <button class="btn" type="button" id="visitorSearch">查詢</button>
           </div>
-          <p class="help">以台灣時間統計；不包含已停用統計或排除的瀏覽器。訪客數按匿名瀏覽器識別碼去重，並非實際人數。IP 與備註查詢可合併使用，只篩選下方紀錄，不影響全站總統計。</p>
+          <p class="help">以台灣時間統計；不包含已停用統計或排除的瀏覽器。訪客數按匿名瀏覽器識別碼去重，並非實際人數。輸入完整 IPv4／IPv6 查 IP，其他文字查備註；只篩選下方紀錄，不影響全站總統計。</p>
+          <div class="visitor-bot-filter" title="排除兩個已標記的 IP；統計與下方訪客紀錄同步隱藏，原始資料保留">
+            <label><input id="visitorBotExclude" type="checkbox" checked> 排除疑似機器人流量</label>
+          </div>
           <label class="visitor-exclude"><input id="visitorExclude" type="checkbox"> 排除此瀏覽器的瀏覽紀錄（登出後仍生效）</label>
           <p class="help">登入期間的前台瀏覽亦會自動排除。此設定不影響其他裝置。</p>
         </div>
         <div class="panel">
-          <h2>各網頁累計瀏覽時間</h2>
-          <table class="visitor-duration-table" aria-label="近7天與近30天各網頁累計瀏覽時間">
-            <thead><tr><th scope="col">網頁</th><th scope="col">近 7 天</th><th scope="col">近 30 天</th></tr></thead>
-            <tbody id="visitorDurationRows"></tbody>
-          </table>
-          <p class="help" id="visitorDurationHelp">依台灣時間，含今天；加總所有訪客已回傳的可見頁面秒數，不受下方搜尋或分頁影響。未回傳的時間不計入。</p>
+          <details class="visitor-duration-details" id="visitorDurationDetails">
+            <summary class="visitor-duration-summary"><span>各網頁累計瀏覽時間</span><span class="muted" id="visitorDurationPeriod"></span></summary>
+            <div class="visitor-duration-content">
+              <p class="help" id="visitorDurationToday" hidden>請先執行今日累計瀏覽時間的 SQL 更新。</p>
+              <table class="visitor-duration-table" id="visitorDurationTable" aria-label="各網頁累計瀏覽時間" hidden>
+                <thead><tr><th scope="col">網頁</th><th scope="col" id="visitorDurationColumn">累計瀏覽時間</th></tr></thead>
+                <tbody id="visitorDurationRows"></tbody>
+              </table>
+              <p class="help" id="visitorDurationHelp" hidden>依台灣時間，含今天；加總所有訪客已回傳的可見頁面秒數，不受搜尋或分頁影響。未回傳的時間不計入。</p>
+            </div>
+          </details>
         </div>
         <div class="panel">
           <h2>訪客瀏覽紀錄</h2>
@@ -178,7 +177,7 @@
     <div class="manager-footer"><button type="button" class="logout-link" id="logoutBtn">登出後台</button></div>
     </div><!-- /managerApp -->
   </main>
-  <script src="calendar.js?v=20261020-booked-checkout-v3"></script>
+  <script src="calendar.js?v=20261210-all-days-open"></script>
   <script>
   (function(){
     'use strict';
@@ -236,7 +235,7 @@
       $('singleStay').disabled = !picked || !connected;
       $('singleCheckout').disabled = !picked || !connected;
     }
-    function applyOne(key, stay, checkout, bulk=false){
+    function applyOne(key, stay, checkout){
       const next = {...(data.dates[key] || {})};
       if (stay !== 'unchanged') { if (stay) next.stay = stay; else delete next.stay; }
       if (checkout !== 'unchanged') { if (checkout) next.checkout = checkout; else delete next.checkout; }
@@ -253,16 +252,6 @@
     }
     $('singleStay').addEventListener('change', handleSingleChange);
     $('singleCheckout').addEventListener('change', handleSingleChange);
-    $('applyBulk').addEventListener('click', () => {
-      const a=$('bulkStart').value,b=$('bulkEnd').value,s=$('bulkStay').value,e=$('bulkCheckout').value;
-      if (!C.parseDate(a) || !C.parseDate(b) || b<a){status($('editStatus'),'請填入正確的開始及結束日期。','error');return;}
-      const num = C.rangeNights(a,b)+1;
-      if(num>366){status($('editStatus'),'單次最多修改 366 天。','error');return;}
-      if(s==='unchanged' && e==='unchanged'){status($('editStatus'),'請選擇至少一個要修改的狀態。','error');return;}
-      let key=a;
-      for(let i=0;i<num;i++){applyOne(key,s,e,true);key=C.nextDay(key);}
-      picked=a;showSelected();render();saveDraftChange();status($('editStatus'),`已修改 ${num} 天，尚未發布。`,'ok');
-    });
     $('monthsAhead').addEventListener('change', e=>{data.settings.monthsAhead=Number(e.target.value);render();saveDraftChange();});
 
     async function api(action, body = null) {
@@ -282,6 +271,16 @@
     const visitorNames={index:'首頁',rooms:'房型介紹',amenities:'館內設施',attractions:'交通景點',food:'美食推薦',gallery:'相片集',rules:'旅宿公約',price:'包棟房價',calendar:'可訂房日曆'};
     const visitorFmt=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
     let visitorOffset=0,visitorSerial=0,visitorFilter='',visitorNoteFilter='',visitorDays=1;
+    let visitorPageIndex=0,visitorCursors=[0],visitorFilteredPage=null;
+    function resetVisitorPaging(){visitorOffset=0;visitorPageIndex=0;visitorCursors=[0];visitorFilteredPage=null;}
+    const botSettingKey='3clouds-visitor-bot-filter-v1';
+    // 預設排除兩個指定 IP，兩位管家可各自在自己的瀏覽器切換統計模式。
+    try{$('visitorBotExclude').checked=localStorage.getItem(botSettingKey)!=='0';}catch{}
+    $('visitorBotExclude').addEventListener('change',()=>{
+      try{localStorage.setItem(botSettingKey,$('visitorBotExclude').checked?'1':'0');}catch{}
+      resetVisitorPaging();
+      loadVisitors();
+    });
     const noteDrafts=new Map(),noteSaving=new Set();
     const visitorAdminKey='3clouds-analytics-admin-exclude-v1';
     function visitorSetExcluded(on){try{localStorage.setItem(visitorAdminKey,on?'1':'0');}catch{}}
@@ -290,7 +289,7 @@
     function switchManager(view){
       const visits=view==='visitor';$('visitorView').hidden=!visits;$('calendarView').hidden=visits;
       $('tabCalendar').setAttribute('aria-selected',String(!visits));$('tabVisitor').setAttribute('aria-selected',String(visits));
-      if(visits){visitorSyncExclude();visitorOffset=0;loadVisitors();}else{visitorSerial++;}
+      if(visits){visitorSyncExclude();resetVisitorPaging();loadVisitors();}else{visitorSerial++;}
     }
     $('tabCalendar').addEventListener('click',()=>switchManager('calendar'));
     $('tabVisitor').addEventListener('click',()=>switchManager('visitor'));
@@ -303,9 +302,17 @@
     function visitorDuration(n){return Number(n)>0?formatVisitorTotal(n):'未取得／不足 1 秒';}
     function renderVisitorTotals(totals){
       const rows=$('visitorDurationRows');rows.replaceChildren();
+      const label=visitorDays===1?'今日':`近 ${visitorDays} 天`;
+      const key=visitorDays===1?'seconds1':visitorDays===7?'seconds7':'seconds30';
+      const missingToday=visitorDays===1&&totals&&Object.values(totals).some(item=>!Object.prototype.hasOwnProperty.call(item,'seconds1'));
+      $('visitorDurationToday').hidden=!missingToday;
+      $('visitorDurationTable').hidden=false;
+      $('visitorDurationHelp').hidden=false;
+      $('visitorDurationPeriod').textContent=label;
+      $('visitorDurationColumn').textContent=label;
       for(const page of ['index','price','calendar','rooms','amenities','gallery','attractions','food','rules']){
         const tr=visitorNode('tr');const item=totals?.[page];
-        tr.append(visitorNode('td',visitorNames[page]),visitorNode('td',totals?formatVisitorTotal(item?.seconds7):'—'),visitorNode('td',totals?formatVisitorTotal(item?.seconds30):'—'));rows.append(tr);
+        tr.append(visitorNode('td',visitorNames[page]),visitorNode('td',totals&&!missingToday?formatVisitorTotal(item?.[key]):'—'));rows.append(tr);
       }
     }
     function noteEditors(ip){return [...$('visitorList').querySelectorAll('.visit-note-form')].filter(form=>form.dataset.ip===ip);}
@@ -349,6 +356,8 @@
       renderVisitorTotals(result.page_totals||{});
       const list=$('visitorList');list.replaceChildren();
       for(const group of result.sessions||[]){
+        // Defense in depth: prevent an old/cached API response showing excluded addresses.
+        if($('visitorBotExclude').checked && [...(group.ips||[]).map(e=>typeof e==='string'?e:e.ip),...(group.events||[]).map(e=>e.ip)].some(ip=>ip==='13.57.148.235'||ip==='54.183.149.156'))continue;
         const card=visitorNode('article',undefined,'visit-card');
         const events=group.events||[];const groupIps=group.ips||[];
         const ips=[...new Set([...groupIps.map(e=>e.ip),...events.map(e=>e.ip||'未取得')])];
@@ -362,28 +371,60 @@
         if(Number(group.views)>events.length)card.append(visitorNode('p','此造訪僅顯示最早 100 筆瀏覽。','help'));list.append(card);
       }
       const total=Number(result.total)||0;
-      $('visitorPage').textContent=total?`${visitorOffset+1}–${Math.min(visitorOffset+20,total)} / ${total} 組造訪`:'0 組造訪';
-      $('visitorPrev').disabled=visitorOffset===0;$('visitorNext').disabled=visitorOffset+20>=total;
-      status($('visitorStatus'),total?'':'目前沒有符合條件的訪客紀錄。');
+      if(result.filterCursor===true){
+        // Cursor is in raw v2 sessions; visible page count can differ from raw page count.
+        visitorFilteredPage={nextOffset:result.nextOffset,hasMore:result.hasMore};
+        $('visitorPage').textContent=`第 ${visitorPageIndex+1} 頁（已隱藏指定 IP）`;
+        $('visitorPrev').disabled=visitorPageIndex===0;
+        $('visitorNext').disabled=!result.hasMore;
+        status($('visitorStatus'),(result.sessions||[]).length ? '' : (result.hasMore ? '目前頁面沒有其他訪客，請按「下一頁」繼續查看。' : '目前沒有符合條件的訪客紀錄。'));
+      }else{
+        visitorFilteredPage=null;
+        $('visitorPage').textContent=total?`${visitorOffset+1}–${Math.min(visitorOffset+20,total)} / ${total} 組造訪`:'0 組造訪';
+        $('visitorPrev').disabled=visitorOffset===0;$('visitorNext').disabled=visitorOffset+20>=total;
+        status($('visitorStatus'),total?'':'目前沒有符合條件的訪客紀錄。');
+      }
     }
     async function loadVisitors(){
       const serial=++visitorSerial;const list=$('visitorList');list.replaceChildren();$('visitorViews').textContent='—';$('visitorCount').textContent='—';$('visitorPage').textContent='';$('visitorPrev').disabled=true;$('visitorNext').disabled=true;
       renderVisitorTotals(null);status($('visitorStatus'),'正在讀取訪客紀錄…');
       try{
-        const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'visitor_report',days:visitorDays,offset:visitorOffset,ip:visitorFilter,note:visitorNoteFilter}),credentials:'same-origin',cache:'no-store'});const result=await r.json().catch(()=>({}));
+        const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'visitor_report',days:visitorDays,offset:visitorOffset,ip:visitorFilter,note:visitorNoteFilter,excludeSuspectedBots:$('visitorBotExclude').checked}),credentials:'same-origin',cache:'no-store'});const result=await r.json().catch(()=>({}));
         if(serial!==visitorSerial)return;
         if(r.status===401){showLoggedIn(false);status($('loginStatus'),'登入已過期，請重新登入。','error');return;}
-        if(!r.ok)throw new Error(result.error||'無法取得訪客紀錄');renderVisitors(result);
+        if(!r.ok)throw new Error(result.error||'無法取得訪客紀錄');if($('visitorBotExclude').checked && (result.filterCursor!==true||result.exclusion_applied!==true))throw new Error('請先更新 api/calendar-admin.js，才能完整排除機器人訪客紀錄。');renderVisitors(result);
       }catch(e){if(serial===visitorSerial)status($('visitorStatus'),e.message,'error');}
     }
-    function applyVisitorFilter(){visitorDays=Number($('visitorDays').value);visitorFilter=$('visitorIp').value.trim();visitorNoteFilter=$('visitorNoteFilter').value.trim();visitorOffset=0;loadVisitors();}
-    $('visitorSearch').addEventListener('click',applyVisitorFilter);$('visitorDays').addEventListener('change',applyVisitorFilter);$('visitorIp').addEventListener('keydown',e=>{if(e.key==='Enter')applyVisitorFilter();});$('visitorNoteFilter').addEventListener('keydown',e=>{if(e.key==='Enter')applyVisitorFilter();});
-    $('visitorPrev').addEventListener('click',()=>{visitorOffset=Math.max(0,visitorOffset-20);loadVisitors();});$('visitorNext').addEventListener('click',()=>{visitorOffset+=20;loadVisitors();});
+    function isVisitorIp(value){
+      if(/^(?:0|[1-9]\d{0,2})(?:\.(?:0|[1-9]\d{0,2})){3}$/.test(value))return value.split('.').every(part=>Number(part)<=255);
+      if(!value.includes(':')||! /^[0-9a-f:.]+$/i.test(value))return false;
+      try{return new URL('http://['+value+']/').hostname.startsWith('[');}catch{return false;}
+    }
+    function applyVisitorFilter(){
+      visitorDays=Number($('visitorDays').value);const query=$('visitorQuery').value.trim();const isIp=isVisitorIp(query);
+      visitorFilter=isIp?query:'';visitorNoteFilter=isIp?'':query;resetVisitorPaging();loadVisitors();
+    }
+    $('visitorSearch').addEventListener('click',applyVisitorFilter);$('visitorDays').addEventListener('change',applyVisitorFilter);$('visitorQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyVisitorFilter();}});
+    $('visitorPrev').addEventListener('click',()=>{
+      if($('visitorBotExclude').checked){
+        if(visitorPageIndex===0)return;
+        visitorPageIndex--;visitorOffset=visitorCursors[visitorPageIndex];
+      }else visitorOffset=Math.max(0,visitorOffset-20);
+      loadVisitors();
+    });
+    $('visitorNext').addEventListener('click',()=>{
+      if($('visitorBotExclude').checked){
+        if(!visitorFilteredPage?.hasMore)return;
+        visitorPageIndex++;visitorOffset=visitorFilteredPage.nextOffset;
+        visitorCursors[visitorPageIndex]=visitorOffset;
+      }else visitorOffset+=20;
+      loadVisitors();
+    });
 
     function showLoggedIn(isLoggedIn){
       $('managerApp').hidden=!isLoggedIn;
       $('loginPanel').hidden=isLoggedIn;
-      if(!isLoggedIn){noteDrafts.clear();noteSaving.clear();renderVisitorTotals(null);$('visitorNoteFilter').value='';visitorNoteFilter='';visitorSerial++;$('visitorList').replaceChildren();$('visitorViews').textContent='—';$('visitorCount').textContent='—';$('visitorPage').textContent='';switchManager('calendar');}
+      if(!isLoggedIn){noteDrafts.clear();noteSaving.clear();$('visitorQuery').value='';visitorFilter='';visitorNoteFilter='';$('visitorDurationDetails').open=false;renderVisitorTotals(null);visitorSerial++;$('visitorList').replaceChildren();$('visitorViews').textContent='—';$('visitorCount').textContent='—';$('visitorPage').textContent='';switchManager('calendar');}
     }
     async function loadLatest(){
       if(dirty&&!confirm('目前的草稿變更尚未發布，載入最新資料會捨棄你的草稿。確定繼續？'))return;
