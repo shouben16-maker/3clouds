@@ -162,13 +162,67 @@ async function trackVisitor(req,res,input){
     return respond(res,200,{ok:true});
   }catch(e){return respond(res,e.status||502,{error:'訪客紀錄暫時無法儲存。'});}
 }
+// Only these two specific suspected automated IPs are hidden when the manager enables filtering.
+// No visitor data is removed from Supabase. Mixed-IP sessions are hidden wholesale to avoid
+// accidentally displaying excluded-IP events through a shared browser session.
+const SUSPECTED_BOT_IPS = new Set(['13.57.148.235', '54.183.149.156']);
+function hiddenVisitorSession(group) {
+  const addresses = [
+    ...(Array.isArray(group?.ips) ? group.ips : []).map(item => typeof item === 'string' ? item : item?.ip),
+    ...(Array.isArray(group?.events) ? group.events : []).map(item => item?.ip)
+  ];
+  return addresses.some(ip => typeof ip === 'string' && SUSPECTED_BOT_IPS.has(ip.trim()));
+}
 async function readVisitors(req,res,input){
-  const q=req.method==='POST'?input:(req.query||{}); const days=Number(q.days||1), offset=Number(q.offset||0), ip=typeof q.ip==='string'?q.ip.trim():'';
+  const q=req.method==='POST'?input:(req.query||{});
+  const days=Number(q.days||1), offset=Number(q.offset||0), ip=typeof q.ip==='string'?q.ip.trim():'';
   const note=typeof q.note==='string'?q.note.trim():'';
-  if(![1,7,30].includes(days)||!Number.isInteger(offset)||offset<0||offset>100000|| (ip&&!net.isIP(ip)))return respond(res,400,{error:'請確認統計區間、頁碼及完整有效的 IPv4 或 IPv6 位址。'});
+  if(![1,7,30].includes(days)||!Number.isInteger(offset)||offset<0||offset>100000||(ip&&!net.isIP(ip)))
+    return respond(res,400,{error:'請確認統計區間、頁碼及完整有效的 IPv4 或 IPv6 位址。'});
   if(note.length>200)return respond(res,400,{error:'備註查詢最多 200 字。'});
-  try{return respond(res,200,await visitorRpc('clouds_visit_report_v2',{p_days:days,p_offset:offset,p_ip:ip||null,p_note:note}));}
-  catch(e){return respond(res,e.status||502,{error:e.status?e.message:'訪客資料庫連線失敗。'});}
+  const excluded = q.excludeSuspectedBots === true;
+  if (q.excludeSuspectedBots !== undefined && typeof q.excludeSuspectedBots !== 'boolean')
+    return respond(res,400,{error:'疑似機器人排除選項格式錯誤。'});
+  try {
+    const params={p_days:days,p_ip:ip||null,p_note:note};
+    if (!excluded) {
+      return respond(res,200,await visitorRpc('clouds_visit_report_v2',{...params,p_offset:offset}));
+    }
+    // The existing v2 SQL RPC knows IP notes and IP search. Use it for records and
+    // filter entire sessions BEFORE returning them; raw sessions will never reach the UI.
+    // Scan several raw pages to fill 20 visible entries even when bots dominate page 1.
+    // A raw cursor avoids skipping legitimate entries between differently filtered pages.
+    let rawOffset=offset, rawTotal=0, base=null;
+    const sessions=[];
+    for(let request=0;request<15 && sessions.length<20;request++){
+      const report=await visitorRpc('clouds_visit_report_v2',{...params,p_offset:rawOffset});
+      if(!report||!Array.isArray(report.sessions)||!Number.isFinite(Number(report.total)))
+        throw Object.assign(new Error('訪客資料回傳格式不正確。'),{status:502});
+      if(!base)base=report;
+      rawTotal=Number(report.total);
+      if(!report.sessions.length)break;
+      for(const group of report.sessions){
+        rawOffset++;
+        if(!hiddenVisitorSession(group))sessions.push(group);
+        if(sessions.length===20)break;
+      }
+      if(rawOffset>=rawTotal)break;
+    }
+    const totals=await visitorRpc('clouds_visit_exclusion_totals_v1',{
+      p_days:days,p_excluded_ips:[...SUSPECTED_BOT_IPS]
+    });
+    if(!base||!totals||!Number.isFinite(Number(totals.views))||
+        !Number.isFinite(Number(totals.visitors))||!totals.page_totals||
+        typeof totals.page_totals!=='object'||totals.exclusion_applied!==true){
+      return respond(res,502,{error:'排除統計回傳格式不正確，請確認 Supabase SQL 已安裝。'});
+    }
+    return respond(res,200,{
+      ...base,sessions,
+      views:totals.views,visitors:totals.visitors,page_totals:totals.page_totals,
+      exclusion_applied:true,
+      filterCursor:true,nextOffset:rawOffset,hasMore:rawOffset<rawTotal
+    });
+  }catch(e){return respond(res,e.status||502,{error:e.status?e.message:'訪客資料庫連線失敗。'});}
 }
 async function saveVisitorNote(req,res,input){
   const ip=typeof input.ip==='string'?input.ip.trim():'';
