@@ -167,37 +167,8 @@ async function readVisitors(req,res,input){
   const note=typeof q.note==='string'?q.note.trim():'';
   if(![1,7,30].includes(days)||!Number.isInteger(offset)||offset<0||offset>100000|| (ip&&!net.isIP(ip)))return respond(res,400,{error:'請確認統計區間、頁碼及完整有效的 IPv4 或 IPv6 位址。'});
   if(note.length>200)return respond(res,400,{error:'備註查詢最多 200 字。'});
-  // 原始紀錄與 IP 備註仍由既有 v2 RPC 提供，完全不刪除紀錄。
-  // 僅統計數字交由新增 SQL RPC 依來源 IP 重新計算，避免將「隱藏列表」誤當成已排除統計。
-  const excluded = q.excludeSuspectedBots === true;
-  if (q.excludeSuspectedBots !== undefined && typeof q.excludeSuspectedBots !== 'boolean')
-    return respond(res,400,{error:'疑似機器人排除選項格式錯誤。'});
-  try {
-    const reportPromise = visitorRpc('clouds_visit_report_v2',{p_days:days,p_offset:offset,p_ip:ip||null,p_note:note});
-    if (!excluded) return respond(res,200,await reportPromise);
-    const totalsPromise = visitorRpc('clouds_visit_exclusion_totals_v1',{
-      p_days:days,
-      p_excluded_ips:['13.57.148.235','54.183.149.156']
-    });
-    // 同時讀取：列表不變、總數與各網頁時間都使用排除 IP 後的 SQL 結果。
-    const [report,totals] = await Promise.all([reportPromise,totalsPromise]);
-    if (!report || typeof report !== 'object' || !totals ||
-        !Number.isFinite(Number(totals.views)) || !Number.isFinite(Number(totals.visitors)) ||
-        !totals.page_totals || typeof totals.page_totals !== 'object' ||
-        totals.exclusion_applied !== true) {
-      return respond(res,502,{error:'排除統計回傳格式不正確，請確認已執行新版 Supabase SQL。'});
-    }
-    return respond(res,200,{
-      ...report,
-      views:totals.views,
-      visitors:totals.visitors,
-      page_totals:totals.page_totals,
-      exclusion_applied:true
-    });
-  } catch(e) {
-    // SQL 尚未部署時請顯示錯誤，不退回舊統計假裝已排除。
-    return respond(res,e.status||502,{error:e.status?e.message:'訪客資料庫連線失敗。'});
-  }
+  try{return respond(res,200,await visitorRpc('clouds_visit_report_v2',{p_days:days,p_offset:offset,p_ip:ip||null,p_note:note}));}
+  catch(e){return respond(res,e.status||502,{error:e.status?e.message:'訪客資料庫連線失敗。'});}
 }
 async function saveVisitorNote(req,res,input){
   const ip=typeof input.ip==='string'?input.ip.trim():'';
