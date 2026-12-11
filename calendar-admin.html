@@ -71,6 +71,11 @@
     .visit-note-status:empty{display:none}.visit-note-status.error{color:#aa3e34}.visit-note-status.ok{color:var(--green)}
     @media(max-width:600px){.visitor-controls{grid-template-columns: minmax(78px, 25%) minmax(0,1fr) auto;gap:6px}.visitor-controls .field{font-size:12px;gap:4px}.visitor-controls input,.visitor-controls select{font-size:16px;padding:9px 5px;height:44px;width:100%}.visitor-controls .btn{font-size:13px;padding:0 9px;height:44px}.visitor-duration-summary{font-size:18px}.visitor-duration-summary .muted{font-size:12px}}
     @media(max-width:600px){.visit-heading{align-items:flex-start}.visit-ip-list{flex-basis:100%}.visit-note-form{flex-basis:100%;min-width:0}.visit-note-form input{max-width:none}.visitor-duration-table th,.visitor-duration-table td{padding:8px 4px;font-size:12px}}
+    .visitor-bot-filter{margin:17px 0 2px;padding:13px 15px;border:1px solid var(--border);background:var(--background);border-radius:12px}
+    .visitor-bot-filter label{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;cursor:pointer}
+    .visitor-bot-filter input{width:18px;height:18px;flex:none;accent-color:var(--green)}
+    .visitor-bot-filter p{margin:7px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
+    .visitor-bot-filter code{font-size:12px;white-space:nowrap}
   </style>
 </head>
 <body>
@@ -142,6 +147,10 @@
             <button class="btn" type="button" id="visitorSearch">查詢</button>
           </div>
           <p class="help">以台灣時間統計；不包含已停用統計或排除的瀏覽器。訪客數按匿名瀏覽器識別碼去重，並非實際人數。輸入完整 IPv4／IPv6 查 IP，其他文字查備註；只篩選下方紀錄，不影響全站總統計。</p>
+          <div class="visitor-bot-filter">
+            <label><input id="visitorBotExclude" type="checkbox" checked> 排除疑似機器人流量（統計）</label>
+            <p>排除 IP：<code>13.57.148.235</code>、<code>54.183.149.156</code><br>僅調整上方瀏覽次數、訪客數及各網頁累計時間；下方訪客紀錄與 IP 備註保持完整。</p>
+          </div>
           <label class="visitor-exclude"><input id="visitorExclude" type="checkbox"> 排除此瀏覽器的瀏覽紀錄（登出後仍生效）</label>
           <p class="help">登入期間的前台瀏覽亦會自動排除。此設定不影響其他裝置。</p>
         </div>
@@ -264,6 +273,14 @@
     const visitorNames={index:'首頁',rooms:'房型介紹',amenities:'館內設施',attractions:'交通景點',food:'美食推薦',gallery:'相片集',rules:'旅宿公約',price:'包棟房價',calendar:'可訂房日曆'};
     const visitorFmt=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
     let visitorOffset=0,visitorSerial=0,visitorFilter='',visitorNoteFilter='',visitorDays=1;
+    const botSettingKey='3clouds-visitor-bot-filter-v1';
+    // 預設排除兩個指定 IP，兩位管家可各自在自己的瀏覽器切換統計模式。
+    try{$('visitorBotExclude').checked=localStorage.getItem(botSettingKey)!=='0';}catch{}
+    $('visitorBotExclude').addEventListener('change',()=>{
+      try{localStorage.setItem(botSettingKey,$('visitorBotExclude').checked?'1':'0');}catch{}
+      visitorOffset=0;
+      loadVisitors();
+    });
     const noteDrafts=new Map(),noteSaving=new Set();
     const visitorAdminKey='3clouds-analytics-admin-exclude-v1';
     function visitorSetExcluded(on){try{localStorage.setItem(visitorAdminKey,on?'1':'0');}catch{}}
@@ -360,7 +377,7 @@
       const serial=++visitorSerial;const list=$('visitorList');list.replaceChildren();$('visitorViews').textContent='—';$('visitorCount').textContent='—';$('visitorPage').textContent='';$('visitorPrev').disabled=true;$('visitorNext').disabled=true;
       renderVisitorTotals(null);status($('visitorStatus'),'正在讀取訪客紀錄…');
       try{
-        const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'visitor_report',days:visitorDays,offset:visitorOffset,ip:visitorFilter,note:visitorNoteFilter}),credentials:'same-origin',cache:'no-store'});const result=await r.json().catch(()=>({}));
+        const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'visitor_report',days:visitorDays,offset:visitorOffset,ip:visitorFilter,note:visitorNoteFilter,excludeSuspectedBots:$('visitorBotExclude').checked}),credentials:'same-origin',cache:'no-store'});const result=await r.json().catch(()=>({}));
         if(serial!==visitorSerial)return;
         if(r.status===401){showLoggedIn(false);status($('loginStatus'),'登入已過期，請重新登入。','error');return;}
         if(!r.ok)throw new Error(result.error||'無法取得訪客紀錄');renderVisitors(result);
