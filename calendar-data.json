@@ -121,7 +121,7 @@
       "stay": "booked"
     },
     "2027-01-23": {
-      "stay": "booked"
+      "stay": "open"
     },
     "2027-01-26": {
       "stay": "no_checkin"
@@ -143,6 +143,9 @@
     },
     "2027-02-03": {
       "stay": "no_checkin"
+    },
+    "2027-01-21": {
+      "stay": "booked"
     }
   }
 }
